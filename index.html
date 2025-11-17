@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniApp Меню</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --tg-bg: rgba(0, 0, 0, 0.6);
+      --card-bg: rgba(0, 0, 0, 0.55);
+      --card-border: rgba(255, 255, 255, 0.15);
+      --text-main: #f0f5ff;
+      --text-secondary: rgba(240, 245, 255, 0.7);
+      --accent: #5ce1e6;
+      --accent-hover: #45c6ca;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(140deg, rgba(17, 12, 48, 0.9), rgba(79, 27, 141, 0.75)),
+        url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1600&q=80") center/cover fixed;
+      color: var(--text-main);
+      padding: 24px;
+    }
+
+    .menu-card {
+      position: relative;
+      width: min(420px, 100%);
+      padding: 32px 28px;
+      border-radius: 24px;
+      backdrop-filter: blur(18px);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .menu-card::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 23px;
+      border: 1px solid rgba(92, 225, 230, 0.12);
+      pointer-events: none;
+    }
+
+    .menu-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu-title {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 32px);
+      letter-spacing: 0.02em;
+    }
+
+    .menu-caption {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .menu-button {
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: linear-gradient(120deg, rgba(92, 225, 230, 0.95), rgba(102, 126, 234, 0.9));
+      color: #04101d;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-button:hover,
+    .menu-button:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 26px rgba(92, 225, 230, 0.35);
+      outline: none;
+    }
+
+    .menu-button.secondary {
+      background: transparent;
+      border-color: rgba(92, 225, 230, 0.45);
+      color: var(--text-main);
+    }
+
+    .menu-button.secondary:hover,
+    .menu-button.secondary:focus-visible {
+      border-color: rgba(92, 225, 230, 0.8);
+      box-shadow: 0 12px 20px rgba(92, 225, 230, 0.2);
+    }
+
+    footer {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 16px;
+      }
+
+      .menu-card {
+        padding: 28px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="menu-card">
+    <header class="menu-header">
+      <h1 class="menu-title">Твоя мини-игра</h1>
+      <p class="menu-caption">Выбери действие, чтобы продолжить</p>
+    </header>
+
+    <section class="menu-buttons">
+      <button class="menu-button" data-action="start">Старт</button>
+      <button class="menu-button secondary" data-action="settings">Настройки</button>
+      <button class="menu-button secondary" data-action="exit">Выход</button>
+    </section>
+
+    <footer>
+      Подготовка к запуску Mini App
+    </footer>
+  </main>
+
+  <script>
+    (function initTelegram() {
+      const tg = window.Telegram?.WebApp;
+
+      if (!tg) {
+        console.warn("Telegram WebApp API не обнаружен. Убедитесь, что вы открываете страницу из Telegram.");
+        return;
+      }
+
+      tg.ready();
+      tg.expand();
+      tg.MainButton.hide();
+      tg.BackButton.hide();
+    })();
+
+    const actionHandlers = {
+      start() {
+        if (window.Telegram?.WebApp) {
+          Telegram.WebApp.showPopup({
+            title: "Старт",
+            message: "Здесь скоро появится игровой режим!",
+            buttons: [{ type: "close" }]
+          });
+        } else {
+          alert("Старт: здесь появится игровой режим");
+        }
+      },
+      settings() {
+        if (window.Telegram?.WebApp) {
+          Telegram.WebApp.showAlert("Настройки ещё в разработке");
+        } else {
+          alert("Настройки ещё в разработке");
+        }
+      },
+      exit() {
+        if (window.Telegram?.WebApp) {
+          Telegram.WebApp.close();
+        } else {
+          window.close();
+        }
+      }
+    };
+
+    document.querySelectorAll(".menu-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const action = button.dataset.action;
+        const handler = actionHandlers[action];
+        if (typeof handler === "function") {
+          handler();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
